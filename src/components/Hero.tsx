@@ -5,11 +5,11 @@ export default function Hero() {
       {/* Bakgrunnsbilde*/}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/bilde2.jpg')" }}
+        style={{ backgroundImage: "url('/bilde1.jpg')" }}
       />
 
       {/* Mørk overlay */}
-      <div className="absolute inset-0 bg-black opacity-67" />
+      <div className="absolute inset-0 bg-black opacity-80" />
 
       {/* Tekst */}
       <div className="relative z-10 text-center text-white px-6 max-w-5xl mx-auto">
