@@ -3,7 +3,8 @@ import { Tektur } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-
+import Snow from "@/components/snow";
+import NevraleNils from "@components/nils/NevraleNils";
 const tektur = Tektur({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800', '900'],
@@ -22,13 +23,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="no" className={tektur.variable}>
-      <body className={`${tektur.variable} antialiased flex flex-col min-h-screen`}>
-        <Navbar/>
-        <main className="flex-1">
+    <html lang="no" >
+      <body>
+        <main>
+          <NevraleNils />
+          <Snow />
           {children}
         </main>
-        <Footer/>
       </body>
     </html>
   );
