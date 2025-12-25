@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Snow from "@/components/snow";
 import NevraleNils from "@components/nils/NevraleNils";
+
 const tektur = Tektur({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800', '900'],
