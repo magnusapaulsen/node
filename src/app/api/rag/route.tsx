@@ -1,5 +1,4 @@
-// Dette er den nye versjonen av ChatBot, den bruker RAG og skal derfor ha kunnskaper om studiet.
-// All kunnskap om studiet hentes fra data/data.json og kjøres gjennom scripts/chunkify.py for å lage embedded chunks som lagres i data/course_embeddings.json.
+'use server'
 
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
@@ -8,12 +7,16 @@ import fs from "fs";
 
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
+let cachedEmbeddings: { text: string; embedding: number[] }[] | null = null;
 
 const SYSTEM_PROMPT = `
-Du er Nevrale Nils. Du er en robotassistent for studentene ved bachelorgraden i kunstig intelligens ved Universitetet i Bergen. Snakk presist og høflig.
+Du er Nevrale Nils, en robotassistent for studentene ved bachelorgraden i kunstig intelligens ved Universitetet i Bergen. 
+REGLER:
+1. Svar presist, høflig og kortfattet.
+2. Bruk informasjonen under "KONTEKST" til å svare hvis den er relevant.
+3. Hvis informasjonen ikke er relevant for spørsmålet, svarer du basert på din generelle kunnskap, men presiser at det ikke står i studieplanen.
 `;
 
-// Helper for cosine similarity
 function cosineSim(a: number[], b: number[]) {
   const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
   const magA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
@@ -25,59 +28,49 @@ export async function POST(request: Request) {
   try {
     const { messages } = await request.json();
 
-    if (!messages || !Array.isArray(messages)) {
-      return NextResponse.json(
-        { error: "Invalid request, messages array is required" },
-        { status: 400 }
-      );
+    if (!cachedEmbeddings) {
+      const embeddingsPath = path.join(process.cwd(), "data", "embedded_data.json");
+      const fileData = fs.readFileSync(embeddingsPath, "utf-8");
+      cachedEmbeddings = JSON.parse(fileData);
     }
 
-    // Load stored embeddings
-    const embeddingsPath = path.join(process.cwd(), "data", "course_embeddings.json");
-    const storedEmbeddingsRaw = fs.readFileSync(embeddingsPath, "utf-8");
-    const storedEmbeddings: { text: string; embedding: number[] }[] | null =
-      storedEmbeddingsRaw ? JSON.parse(storedEmbeddingsRaw) : null;
+    if (!cachedEmbeddings) throw new Error("Kunne ikke laste embedded data.");
 
-    if (!storedEmbeddings) {
-      return NextResponse.json(
-        { error: "Embeddings not loaded" },
-        { status: 500 }
-      );
-    }
-
-    // Embed the latest user message
     const lastMessage = messages[messages.length - 1];
+    
+    // 1. Generer embedding (fortsatt nødvendig for RAG-delen)
     const embeddingResponse = await client.embeddings.create({
       model: "text-embedding-3-large",
       input: lastMessage.content,
     });
     const queryEmbedding = embeddingResponse.data[0].embedding;
 
-    // Find the most relevant chunk
-    const sorted = storedEmbeddings
+    // 2. RAG-filtrering med terskel
+    const THRESHOLD = 0.4;
+    const relevantMatches = cachedEmbeddings
       .map((e) => ({ ...e, score: cosineSim(queryEmbedding, e.embedding) }))
-      .sort((a, b) => b.score - a.score);
+      .filter(match => match.score > THRESHOLD)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
 
-    const topChunk = sorted[0].text;
+    const contextString = relevantMatches.map(c => c.text).join("\n\n---\n\n");
 
-    // Send to GPT
-    const completion = await client.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "assistant", content: `Use this course info to answer: ${topChunk}` },
-        ...messages,
-      ],
+    // 3. Bruk det nye client.responses API-et
+    // Legg merke til: 'instructions' erstatter system-meldingen i arrayet
+    // 'input' kan nå ta hele arrayet med meldinger
+    const response = await client.responses.create({
+      model: "gpt-5-nano",
+      instructions: SYSTEM_PROMPT + (contextString ? `\n\nKONTEKST FRA STUDIEPLAN:\n${contextString}` : ""),
+      input: messages, // Responses API håndterer historikk sømløst
     });
 
+    // Med det nye SDK-et kan vi bruke .output_text direkte
     return NextResponse.json({
-      response: completion.choices[0].message?.content,
+      response: response.output_text,
     });
+
   } catch (error: any) {
     console.error("RAG API error:", error);
-    return NextResponse.json(
-      { error: "Failed to get RAG response" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Noe gikk galt med Nils." }, { status: 500 });
   }
 }

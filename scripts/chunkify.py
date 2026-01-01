@@ -7,14 +7,14 @@ import json, os
 from openai import OpenAI
 from dotenv import load_dotenv
 
-# API key
+# Laste inn API-key og lage OpenAI-klient
 dotenv_path = os.path.join(os.path.dirname(__file__), '..', '.env.local')
 load_dotenv(dotenv_path, override=True)
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # Hent data fra data.json
 script_dir = os.path.dirname(os.path.abspath(__file__))
-data_path = os.path.join(script_dir, '..', 'data', 'data.json')
+data_path = os.path.join(script_dir, '..', 'data', 'raw_data.json')
 with open(data_path, 'r', encoding='utf-8') as f:
     data = json.load(f)
 courses = data['courses']
@@ -45,7 +45,7 @@ embeddings = []
 # Her gjøres den faktiske embeddingen
 for chunk in chunks:
     response = client.embeddings.create(
-        model = 'text-embedding-3-large',
+        model = 'text-embedding-3-small',
         input = chunk
     )
 
@@ -55,6 +55,6 @@ for chunk in chunks:
     })
 
 # Lagre embedded data til coruse_embeddings.json
-embeddingsSaveFile = os.path.join(script_dir, '..', 'data', 'course_embeddings.json')
-with open(embeddingsSaveFile, 'w', encoding='utf-8') as f:
+fp = os.path.join(script_dir, '..', 'data', 'embedded_data.json')
+with open(fp, 'w', encoding='utf-8') as f:
     json.dump(embeddings, f, ensure_ascii=False, indent=2)

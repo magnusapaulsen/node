@@ -1,42 +1,14 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# --- Next.js / Node ---
+node_modules/
+.next/
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-#keys
+# --- Miljøvariabler (SENSITIVT) ---
+.env
 .env.local
+
+# --- Python (.venv-mappen din) ---
+.venv/
+__pycache__/
+
+# --- Operativsystem-filer ---
+.DS_Store
