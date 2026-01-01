@@ -1,4 +1,4 @@
-@import "tailwindcss"; /* Importerer Tailwind CSS v4 */
+@import "tailwindcss";
 
 :root {
   --background: #fafafa;
@@ -8,6 +8,8 @@
 @theme inline {
   --font-sans: var(--font-geist-tektur), sans-serif;
   --font-mono: var(--font-geist-tektur), monospace;
+  --color-brand-primary: #003366;
+  --color-brand-secondary: #ffcc00;
 }
 
 body {
