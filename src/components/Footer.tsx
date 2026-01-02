@@ -67,7 +67,6 @@ export default function Footer() {
         {/* Bunnlinje */}
         <div className="mt-10 pt-8 border-t border-gray-800 text-center text-sm">
           <p>© {new Date().getFullYear()} NODE – Linjeforeningen for Kunstig Intelligens ved Universitetet i Bergen</p>
-          <p className="mt-2">6 - 7</p>
         </div>
       </div>
     </footer>
